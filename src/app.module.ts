@@ -25,6 +25,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { FreeCoursesModule } from './modules/free-courses/free-courses.module';
 import { MarqueeModule } from './modules/marquee/marquee.module';
 import { LoginActivityModule } from './modules/login-activity/login-activity.module';
+import { AssessmentsModule } from './modules/assessments/assessments.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { LoginActivityModule } from './modules/login-activity/login-activity.mod
     FreeCoursesModule,
     MarqueeModule,
     LoginActivityModule,
+    AssessmentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

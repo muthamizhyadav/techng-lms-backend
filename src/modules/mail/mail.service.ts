@@ -16,6 +16,22 @@ export interface PasswordResetEmailOptions {
   expiresInMinutes: number;
 }
 
+export interface AssessmentResultEmailOptions {
+  to: string;
+  userName: string;
+  assessmentTitle: string;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  marksObtained: number;
+  maxMarks: number;
+  percentage: number;
+  passingScore: number;
+  passed: boolean;
+  submittedAt: Date;
+}
+
 @Injectable()
 export class MailService implements OnModuleInit {
   private readonly logger = new Logger(MailService.name);
@@ -164,6 +180,156 @@ export class MailService implements OnModuleInit {
     return this.sendMail({
       to: options.to,
       subject: 'Reset your TechNG LMS password',
+      html,
+      text,
+    });
+  }
+
+  async sendAssessmentResultEmail(
+    options: AssessmentResultEmailOptions,
+  ): Promise<boolean> {
+    const userName = this.escapeHtml(options.userName || 'Student');
+    const userEmail = this.escapeHtml(options.to);
+    const assessmentTitle = this.escapeHtml(options.assessmentTitle);
+    const statusLabel = options.passed ? 'PASSED' : 'FAILED';
+    const statusBg = options.passed ? '#ecfdf5' : '#fef2f2';
+    const statusColor = options.passed ? '#047857' : '#b91c1c';
+    const statusBorder = options.passed ? '#a7f3d0' : '#fecaca';
+
+    const formattedDate = new Intl.DateTimeFormat('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Kolkata',
+    }).format(options.submittedAt);
+
+    const html = `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden;box-shadow:0 4px 12px rgba(15,23,42,0.06);">
+            <tr>
+              <td style="background:linear-gradient(135deg,#003860 0%,#005691 65%,#00A8E8 100%);padding:26px 32px;color:#ffffff;">
+                <div style="font-size:13px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:#bae6fd;margin-bottom:6px;">
+                  TechNG LMS &middot; Assessment Result Report
+                </div>
+                <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;color:#ffffff;">
+                  ${assessmentTitle}
+                </h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px 32px;">
+                <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#334155;">
+                  Hello <strong>${userName}</strong>,
+                </p>
+                <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#475569;">
+                  Thank you for completing the <strong>${assessmentTitle}</strong> assessment on TechNG LMS. Below is your official performance summary.
+                </p>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${statusBg};border:1px solid ${statusBorder};border-radius:10px;margin-bottom:22px;">
+                  <tr>
+                    <td style="padding:18px 20px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td>
+                            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;font-weight:700;">
+                              Final Status
+                            </div>
+                            <div style="font-size:22px;font-weight:800;color:${statusColor};margin-top:4px;">
+                              ${statusLabel}
+                            </div>
+                          </td>
+                          <td align="right">
+                            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;font-weight:700;">
+                              Percentage
+                            </div>
+                            <div style="font-size:26px;font-weight:800;color:#005691;margin-top:2px;">
+                              ${options.percentage}%
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-bottom:22px;">
+                  <tr style="background:#f8fafc;">
+                    <td colspan="2" style="padding:12px 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#005691;border-bottom:1px solid #e2e8f0;">
+                      Candidate &amp; Score Breakdown
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Candidate Name</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9;">${userName}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Registered Email</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:600;color:#0f172a;border-bottom:1px solid #f1f5f9;">${userEmail}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Total Questions</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;color:#0f172a;border-bottom:1px solid #f1f5f9;">${options.totalQuestions}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Correct Answers</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;color:#047857;border-bottom:1px solid #f1f5f9;">${options.correctCount}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Incorrect Answers</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;color:#b91c1c;border-bottom:1px solid #f1f5f9;">${options.incorrectCount}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Unanswered Questions</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:700;color:#d97706;border-bottom:1px solid #f1f5f9;">${options.unansweredCount}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Marks Obtained</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:800;color:#005691;border-bottom:1px solid #f1f5f9;">${options.marksObtained} / ${options.maxMarks}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;border-bottom:1px solid #f1f5f9;">Passing Requirement</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:600;color:#334155;border-bottom:1px solid #f1f5f9;">${options.passingScore}%</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 16px;font-size:13px;color:#64748b;">Completed On</td>
+                    <td align="right" style="padding:10px 16px;font-size:13px;font-weight:600;color:#334155;">${this.escapeHtml(formattedDate)} IST</td>
+                  </tr>
+                </table>
+
+                <p style="margin:0;font-size:12px;line-height:1.6;color:#64748b;">
+                  You can review your assessment status anytime by logging in to your TechNG LMS student portal.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 32px;background:#0F172A;font-size:11px;color:#94a3b8;text-align:center;">
+                &copy; ${new Date().getFullYear()} TechNG LMS &middot; This is an automated assessment notification. Please do not reply.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+    const text = [
+      `TechNG LMS - Assessment Result Report`,
+      `Assessment: ${options.assessmentTitle}`,
+      `Candidate: ${options.userName} (${options.to})`,
+      `Status: ${statusLabel}`,
+      `Marks Obtained: ${options.marksObtained} / ${options.maxMarks} (${options.percentage}%)`,
+      `Total Questions: ${options.totalQuestions}`,
+      `Correct: ${options.correctCount} | Incorrect: ${options.incorrectCount} | Unanswered: ${options.unansweredCount}`,
+      `Completed On: ${formattedDate} IST`,
+    ].join('\n');
+
+    return this.sendMail({
+      to: options.to,
+      subject: `Assessment Result: ${options.assessmentTitle} (${statusLabel} - ${options.percentage}%)`,
       html,
       text,
     });
