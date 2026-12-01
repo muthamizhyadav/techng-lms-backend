@@ -92,6 +92,9 @@ export class Assessment {
   @Prop({ type: Number, default: 12 })
   maxMarks: number;
 
+  @Prop({ type: Number, default: 0, min: 0, max: 300 })
+  timeLimitMinutes: number;
+
   @Prop({ type: Boolean, default: false })
   allowMultipleAttempts: boolean;
 

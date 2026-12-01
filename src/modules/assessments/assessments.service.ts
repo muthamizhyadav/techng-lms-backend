@@ -181,6 +181,7 @@ export class AssessmentsService {
       passingScore: dto.passingScore ?? 60,
       totalQuestions: REQUIRED_QUESTION_COUNT,
       maxMarks: REQUIRED_QUESTION_COUNT,
+      timeLimitMinutes: dto.timeLimitMinutes ?? 0,
       allowMultipleAttempts: dto.allowMultipleAttempts ?? false,
       isPublished: false,
       questions,
@@ -206,6 +207,8 @@ export class AssessmentsService {
       assessment.instructions = dto.instructions.trim();
     if (dto.passingScore !== undefined)
       assessment.passingScore = dto.passingScore;
+    if (dto.timeLimitMinutes !== undefined)
+      assessment.timeLimitMinutes = dto.timeLimitMinutes;
     if (dto.allowMultipleAttempts !== undefined)
       assessment.allowMultipleAttempts = dto.allowMultipleAttempts;
     if (dto.questions !== undefined) {
@@ -433,6 +436,7 @@ export class AssessmentsService {
         passingScore: a.passingScore,
         totalQuestions: REQUIRED_QUESTION_COUNT,
         maxMarks: REQUIRED_QUESTION_COUNT,
+        timeLimitMinutes: a.timeLimitMinutes ?? 0,
         allowMultipleAttempts: a.allowMultipleAttempts,
         hasAttempted: attempts.length > 0,
         attemptCount: attempts.length,
@@ -489,6 +493,7 @@ export class AssessmentsService {
           passingScore: assessment.passingScore,
           totalQuestions: REQUIRED_QUESTION_COUNT,
           maxMarks: REQUIRED_QUESTION_COUNT,
+          timeLimitMinutes: assessment.timeLimitMinutes ?? 0,
           allowMultipleAttempts: assessment.allowMultipleAttempts,
         },
         questions: [],
@@ -522,6 +527,7 @@ export class AssessmentsService {
         passingScore: assessment.passingScore,
         totalQuestions: REQUIRED_QUESTION_COUNT,
         maxMarks: REQUIRED_QUESTION_COUNT,
+        timeLimitMinutes: assessment.timeLimitMinutes ?? 0,
         allowMultipleAttempts: assessment.allowMultipleAttempts,
       },
       questions: sanitizedQuestions,

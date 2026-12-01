@@ -105,6 +105,13 @@ export class CreateAssessmentDto {
   @Max(100)
   passingScore?: number;
 
+  @ApiPropertyOptional({ example: 15, default: 0 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(300)
+  timeLimitMinutes?: number;
+
   @ApiPropertyOptional({ example: false, default: false })
   @IsOptional()
   @IsBoolean()
