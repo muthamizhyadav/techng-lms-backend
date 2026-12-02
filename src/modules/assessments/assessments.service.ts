@@ -398,6 +398,90 @@ export class AssessmentsService {
   }
 
   // =========================================================================
+  // PUBLIC READ-ONLY METHODS (Published 12-MCQ metadata & questions without answers)
+  // =========================================================================
+
+  async findPublishedPublic() {
+    const assessments = await this.assessmentModel
+      .find({
+        isPublished: true,
+        deletedAt: null,
+        'questions.11': { $exists: true },
+      })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return assessments.map((a) => ({
+      id: a._id,
+      title: a.title,
+      description: a.description,
+      instructions: a.instructions,
+      passingScore: a.passingScore,
+      totalQuestions: REQUIRED_QUESTION_COUNT,
+      maxMarks: REQUIRED_QUESTION_COUNT,
+      timeLimitMinutes: a.timeLimitMinutes ?? 0,
+      allowMultipleAttempts: a.allowMultipleAttempts,
+      hasAttempted: false,
+      attemptCount: 0,
+      canAttempt: true,
+      latestAttempt: null,
+    }));
+  }
+
+  async getAssessmentForPublic(assessmentId: string) {
+    const assessment = await this.assessmentModel
+      .findOne({ _id: assessmentId, isPublished: true, deletedAt: null })
+      .lean();
+
+    if (!assessment) {
+      throw new NotFoundException(
+        'Published assessment not found or no longer available.',
+      );
+    }
+
+    if (
+      !assessment.questions ||
+      assessment.questions.length !== REQUIRED_QUESTION_COUNT
+    ) {
+      throw new BadRequestException(
+        'This assessment does not have all 12 questions configured.',
+      );
+    }
+
+    const sanitizedQuestions = assessment.questions
+      .slice()
+      .sort((a, b) => a.order - b.order)
+      .map((q, idx) => ({
+        id: q._id,
+        order: q.order || idx + 1,
+        questionText: q.questionText,
+        options: {
+          A: q.options.A,
+          B: q.options.B,
+          C: q.options.C,
+          D: q.options.D,
+        },
+      }));
+
+    return {
+      alreadySubmitted: false,
+      attemptId: null,
+      assessment: {
+        id: assessment._id,
+        title: assessment.title,
+        description: assessment.description,
+        instructions: assessment.instructions,
+        passingScore: assessment.passingScore,
+        totalQuestions: REQUIRED_QUESTION_COUNT,
+        maxMarks: REQUIRED_QUESTION_COUNT,
+        timeLimitMinutes: assessment.timeLimitMinutes ?? 0,
+        allowMultipleAttempts: assessment.allowMultipleAttempts,
+      },
+      questions: sanitizedQuestions,
+    };
+  }
+
+  // =========================================================================
   // STUDENT METHODS (MANDATORY AUTHENTICATION)
   // =========================================================================
 

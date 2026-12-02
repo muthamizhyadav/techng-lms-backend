@@ -10,6 +10,7 @@ import { MailModule } from '@modules/mail/mail.module';
 import { AssessmentsService } from './assessments.service';
 import { AssessmentsAdminController } from './assessments-admin.controller';
 import { AssessmentsStudentController } from './assessments-student.controller';
+import { AssessmentsPublicController } from './assessments-public.controller';
 
 @Module({
   imports: [
@@ -20,7 +21,11 @@ import { AssessmentsStudentController } from './assessments-student.controller';
     ]),
     MailModule,
   ],
-  controllers: [AssessmentsAdminController, AssessmentsStudentController],
+  controllers: [
+    AssessmentsAdminController,
+    AssessmentsStudentController,
+    AssessmentsPublicController,
+  ],
   providers: [AssessmentsService],
   exports: [AssessmentsService],
 })
